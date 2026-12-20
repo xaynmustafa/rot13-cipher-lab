@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ROT13 Cipher Lab — Information Security Project</title>
+<meta name="description" content="Interactive ROT13 cipher lab: encoder, alphabet visualizer, attack simulator, learn section and viva quiz. Developed by Zainul Abideen.">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#05070d; --bg2:#0a0e1a; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085);
+  --line:rgba(255,255,255,.11); --text:#f5f7ff; --muted:#a7b0c6; --muted2:#7e89a3;
+  --cyan:#38e1ff; --violet:#8b7cff; --pink:#ff7ad9; --green:#3dffb0; --amber:#ffc857; --red:#ff6b7a;
+  --grad:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  --radius:22px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 520px at 85% -80px,rgba(139,124,255,.28),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(56,225,255,.16),transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 420px);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+a{color:inherit}
+button,input,textarea,select{font:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);background:rgba(6,8,15,.72);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;gap:14px;min-height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.logo-badge{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-size:13px;font-weight:900;color:#071018;flex:none}
+.navlinks{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:600;padding:10px 12px;border-radius:999px;white-space:nowrap}
+.navlinks a:hover{color:#fff;background:rgba(255,255,255,.08)}
+@media(max-width:760px){
+  .navin{flex-wrap:wrap;padding:10px 0 8px;gap:6px}
+  .navlinks{margin-left:0;width:100%;flex-wrap:wrap;overflow:visible}
+  .navlinks a{padding:8px 10px;font-size:13.5px}
+}
+/* hero */
+.hero{padding:72px 0 54px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+h1{font-size:clamp(44px,8vw,84px);line-height:.98;letter-spacing:-.045em;margin:22px 0 16px;font-weight:850}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(17px,2.4vw,20px);line-height:1.55}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{border:0;border-radius:999px;padding:13px 22px;font-weight:750;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .18s ease,background .18s ease,border-color .18s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#fff;color:#070a12}
+.btn-primary:hover{background:#e8ecff}
+.btn-ghost{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-grad{background:var(--grad);color:#070a12}
+.btn-small{padding:9px 16px;font-size:14px;min-height:40px}
+.hero-meta{margin-top:26px;color:var(--muted2);font-size:14px}
+.hero-meta strong{color:#fff}
+.hero-demo{max-width:760px;margin:42px auto 0;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;text-align:left;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.demo-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.demo-label{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);width:92px;flex:none}
+.demo-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(17px,3.4vw,24px);font-weight:700;letter-spacing:.04em;word-break:break-word}
+.demo-arrow{color:var(--cyan);font-size:20px;margin:10px 0 10px 106px}
+@media(max-width:560px){.demo-label{width:100%}.demo-arrow{margin-left:2px}}
+/* sections */
+section{padding:56px 0 8px;scroll-margin-top:76px}
+.sec-head{max-width:760px;margin-bottom:26px}
+.sec-kicker{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h2{font-size:clamp(30px,5vw,44px);letter-spacing:-.035em;line-height:1.08;margin:10px 0 12px;font-weight:820}
+.sec-head p{color:var(--muted);line-height:1.6;font-size:17px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:16px;color:#fff;padding:16px;font-size:16px;line-height:1.55;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:150px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+textarea:focus,input[type=text]:focus{border-color:rgba(56,225,255,.65);box-shadow:0 0 0 4px rgba(56,225,255,.14)}
+textarea[readonly]{background:rgba(56,225,255,.05)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:104px}
+.stat b{display:block;font-size:20px;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.note{background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.22);border-radius:16px;padding:16px 18px;color:#cfefff;line-height:1.6;font-size:15px}
+.note strong{color:#fff}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;min-height:40px}
+.chip:hover{color:#fff;background:rgba(255,255,255,.1)}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:#fff;color:#070a12;font-weight:750;padding:13px 20px;border-radius:999px;z-index:99;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+/* alphabet */
+.alpha-rows{display:grid;gap:10px}
+.alpha-row{display:grid;grid-template-columns:repeat(13,1fr);gap:8px}
+@media(max-width:700px){.alpha-row{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:420px){.alpha-row{grid-template-columns:repeat(5,1fr)}}
+.letter{border:1px solid var(--line);background:rgba(255,255,255,.045);color:#fff;border-radius:13px;min-height:52px;font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:800;transition:all .18s}
+.letter small{display:block;font-size:10px;color:var(--muted2);font-weight:700;margin-top:1px}
+.letter:hover{background:rgba(255,255,255,.11);transform:translateY(-2px)}
+.letter.sel-plain{background:var(--cyan);color:#04141a;border-color:var(--cyan);box-shadow:0 10px 28px rgba(56,225,255,.35)}
+.letter.sel-plain small{color:#07566b}
+.letter.sel-cipher{background:var(--pink);color:#2a061d;border-color:var(--pink);box-shadow:0 10px 28px rgba(255,122,217,.35)}
+.letter.sel-cipher small{color:#6d144d}
+.map-detail{margin-top:18px;text-align:center;font-size:clamp(18px,3.5vw,26px);font-weight:800;letter-spacing:-.02em;min-height:38px}
+.map-detail .a{color:var(--cyan)} .map-detail .b{color:var(--pink)} .map-detail .dim{color:var(--muted);font-weight:600;font-size:.72em}
+.step-word{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.step-cell{width:64px;text-align:center}
+.step-cell .box{height:64px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:grid;place-items:center;font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:850;transition:all .3s}
+.step-cell .out{margin-top:8px;height:64px;border-radius:16px;border:1px dashed rgba(255,255,255,.18);display:grid;place-items:center;font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:850;color:var(--muted2);transition:all .3s}
+.step-cell.active .box{background:var(--cyan);color:#04141a;transform:scale(1.08)}
+.step-cell.done .out{background:rgba(255,122,217,.16);border:1px solid rgba(255,122,217,.5);color:var(--pink)}
+.step-cell .arr{color:var(--muted2);margin-top:6px;font-size:13px;font-weight:700}
+/* attack */
+.brute-list{display:grid;gap:8px;margin-top:18px;max-height:560px;overflow:auto;padding-right:4px}
+.brute-row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:14px;padding:12px 14px}
+.brute-row.best{border-color:rgba(61,255,176,.55);background:rgba(61,255,176,.08)}
+.brute-row.rot13{border-color:rgba(56,225,255,.6);background:rgba(56,225,255,.09)}
+.shift-badge{font-family:ui-monospace,Menlo,monospace;font-weight:850;font-size:13px;background:rgba(255,255,255,.08);border-radius:9px;padding:7px 8px;text-align:center}
+.brute-text{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.45;word-break:break-word;color:#dbe4ff}
+.score{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px;margin-top:5px}
+.tag-cyan{background:rgba(56,225,255,.16);color:var(--cyan)} .tag-green{background:rgba(61,255,176,.16);color:var(--green)}
+@media(max-width:560px){.brute-row{grid-template-columns:54px 1fr}.score{grid-column:2;text-align:left}}
+.freq-chart{display:grid;grid-template-columns:repeat(13,1fr);gap:8px;align-items:end;margin-top:22px}
+@media(max-width:700px){.freq-chart{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:420px){.freq-chart{grid-template-columns:repeat(5,1fr)}}
+.freq-col{text-align:center}
+.freq-bars{height:130px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line);padding-bottom:0}
+.fbar{width:11px;border-radius:5px 5px 0 0;min-height:2px;transition:height .5s ease}
+.fbar.cipher{background:var(--grad)}
+.fbar.english{background:rgba(255,255,255,.28)}
+.freq-col .fl{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:13px;margin-top:7px}
+.freq-col .fv{font-size:11px;color:var(--muted2);font-weight:700}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:600;margin-top:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:7px}
+/* learn */
+.learn-card h3{margin:0 0 10px;font-size:20px;letter-spacing:-.02em}
+.learn-card p,.learn-card li{color:var(--muted);line-height:1.65;font-size:15.5px}
+.learn-card ul{margin:8px 0 0;padding-left:20px}
+.learn-card li{margin:6px 0}
+.learn-card li strong,.learn-card p strong{color:#fff}
+.icon-badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:rgba(255,255,255,.07);border:1px solid var(--line);margin-bottom:16px}
+.formula{font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;font-size:clamp(16px,3vw,20px);font-weight:800;margin:14px 0;line-height:1.7}
+.formula .hl{color:var(--cyan)}
+/* table */
+.table-wrap{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line);line-height:1.5;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+td:first-child{font-weight:750;color:#fff}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,Menlo,monospace}
+@media(max-width:700px){
+  table,thead,tbody,tr,th,td{display:block;width:100%}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--line);padding:10px 0}
+  tr:last-child{border-bottom:0}
+  td{border:0;padding:8px 18px}
+  td::before{content:attr(data-h);display:block;font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:3px}
+  td:first-child::before{display:none}
+  td:first-child{font-size:17px;padding-top:14px}
+}
+/* quiz */
+.quiz-top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.progress{height:9px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden;margin-bottom:24px}
+.progress i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .4s ease;width:0}
+.q-text{font-size:clamp(20px,3.6vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:0 0 20px}
+.options{display:grid;gap:11px}
+.opt{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.045);color:#fff;border-radius:16px;padding:16px 18px;font-size:16px;font-weight:650;line-height:1.45;transition:all .15s;min-height:56px}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.opt.correct{background:rgba(61,255,176,.14);border-color:rgba(61,255,176,.6)}
+.opt.wrong{background:rgba(255,107,122,.14);border-color:rgba(255,107,122,.6)}
+.opt:disabled{cursor:default;opacity:.92}
+.explain{margin-top:18px;border-radius:16px;padding:16px 18px;line-height:1.6;font-size:15.5px;display:none}
+.explain.show{display:block}
+.explain.good{background:rgba(61,255,176,.09);border:1px solid rgba(61,255,176,.35)}
+.explain.bad{background:rgba(255,107,122,.09);border:1px solid rgba(255,107,122,.35)}
+.score-big{font-size:clamp(52px,10vw,84px);font-weight:850;letter-spacing:-.05em;line-height:1}
+footer{margin-top:76px;border-top:1px solid var(--line);padding:38px 0 46px;text-align:center;color:var(--muted)}
+footer strong{color:#fff}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== Mind-blowing animated UI layer ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+html{scroll-padding-top:84px}
+::selection{background:rgba(139,124,255,.55);color:#fff}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#070a13}::-webkit-scrollbar-thumb{background:linear-gradient(var(--cyan),var(--violet),var(--pink));border-radius:99px;border:2px solid #070a13}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#aurora .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+#aurora .b1{width:56vw;height:56vw;min-width:420px;min-height:420px;background:radial-gradient(circle at 35% 35%,rgba(56,225,255,.75),rgba(56,225,255,0) 65%);top:-22vw;right:-14vw;animation:drift1 16s ease-in-out infinite alternate}
+#aurora .b2{width:52vw;height:52vw;min-width:400px;min-height:400px;background:radial-gradient(circle at 40% 40%,rgba(139,124,255,.8),rgba(139,124,255,0) 65%);top:28%;left:-22vw;animation:drift2 20s ease-in-out infinite alternate}
+#aurora .b3{width:46vw;height:46vw;min-width:360px;min-height:360px;background:radial-gradient(circle at 40% 40%,rgba(255,122,217,.62),rgba(255,122,217,0) 65%);bottom:-20vw;right:-10vw;animation:drift1 22s ease-in-out infinite alternate-reverse}
+#aurora .grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+@keyframes drift1{from{transform:translate(0,0) scale(1) rotate(0deg)}to{transform:translate(-9vw,7vh) scale(1.18) rotate(24deg)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(10vw,-8vh) scale(.92)}}
+#letterField{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85}
+#cursorGlow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(139,124,255,.16),rgba(56,225,255,.07) 42%,transparent 68%);mix-blend-mode:screen;opacity:0;transition:opacity .5s}
+header,main,footer{position:relative;z-index:2}
+nav{transition:box-shadow .35s,background .35s}
+nav.scrolled{background:rgba(6,8,15,.88);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#scrollProgress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--grad);background-size:200% 100%;box-shadow:0 0 16px rgba(139,124,255,.9);border-radius:0 99px 99px 0}
+.logo-badge{animation:badgeGlow 3.2s ease-in-out infinite}
+@keyframes badgeGlow{0%,100%{box-shadow:0 0 0 rgba(139,124,255,0)}50%{box-shadow:0 0 26px rgba(139,124,255,.75)}}
+.navlinks a{transition:all .25s var(--ease)}
+.navlinks a.active{color:#fff;background:linear-gradient(92deg,rgba(56,225,255,.22),rgba(139,124,255,.25),rgba(255,122,217,.22));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.hero{padding-top:88px}
+.hero .pill,.hero h1,.hero p.lead,.hero-cta,.hero-meta,.hero-stats,.hero-demo{animation:heroUp .95s var(--ease) both}
+.hero h1{animation-delay:.1s}.hero p.lead{animation-delay:.24s}.hero-cta{animation-delay:.38s}.hero-meta{animation-delay:.5s}.hero-stats{animation-delay:.6s}.hero-demo{animation-delay:.72s}
+@keyframes heroUp{from{opacity:0;transform:translateY(38px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+h1 .grad,.score-big{background:var(--grad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradFlow 6s ease-in-out infinite}
+@keyframes gradFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.dot{animation:dotPing 1.8s ease-out infinite}
+@keyframes dotPing{0%{box-shadow:0 0 0 0 rgba(61,255,176,.55)}80%,100%{box-shadow:0 0 0 9px rgba(61,255,176,0)}}
+.hero-stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:34px auto 0;max-width:760px}
+.hero-stats>div{flex:1 1 140px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero-stats b{display:block;font-size:34px;letter-spacing:-.04em;line-height:1;background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradFlow 6s ease-in-out infinite}
+.hero-stats span.lbl{display:block;margin-top:7px;font-size:12px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2)}
+.hero-demo{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.hero-demo::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),var(--pink),transparent)}
+.demo-text{text-shadow:0 0 24px rgba(56,225,255,.25)}
+.btn{position:relative;overflow:hidden;transition:transform .25s var(--ease),background .2s,box-shadow .3s;will-change:transform}
+.btn-primary:hover{box-shadow:0 14px 38px rgba(255,255,255,.22)}
+.btn-grad{background-size:200% 100%;animation:gradFlow 5s ease-in-out infinite}
+.btn-grad:hover{box-shadow:0 14px 40px rgba(139,124,255,.5)}
+.btn-ghost:hover{box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);pointer-events:none;animation:ripple .65s ease-out forwards}
+@keyframes ripple{to{transform:scale(2.6);opacity:0}}
+.marquee{position:relative;z-index:2;overflow:hidden;border-block:1px solid var(--line);background:rgba(255,255,255,.03);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:15px 0;margin-top:26px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:0;width:max-content;animation:marquee 30s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--muted);white-space:nowrap;padding-right:18px}
+.marquee-track b{color:var(--cyan)} .marquee-track i{color:var(--pink);font-style:normal}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.reveal{opacity:.32;transform:translateY(44px) scale(.982);filter:blur(7px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:var(--rd,0s);will-change:opacity,transform}
+.reveal.reveal-left{transform:translateX(-48px) scale(.985)}
+.reveal.reveal-right{transform:translateX(48px) scale(.985)}
+.reveal.in{opacity:1;transform:none;filter:none}
+.sec-kicker{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradFlow 6s ease-in-out infinite}
+.sec-head h2{position:relative;padding-bottom:16px}
+.sec-head h2::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;border-radius:99px;background:var(--grad);box-shadow:0 0 18px rgba(139,124,255,.7);transition:width 1.1s var(--ease) .25s}
+.sec-head.in h2::after{width:92px}
+.card,.table-wrap{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.032));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);transition:border-color .35s,box-shadow .45s}
+.card{overflow:hidden}
+.card::before,.table-wrap::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(56,225,255,.75),rgba(139,124,255,.75),rgba(255,122,217,.75),transparent);opacity:.65;pointer-events:none;z-index:1}
+.card::after{content:"";position:absolute;inset:-40% auto -40% -88%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-18deg);transition:left .9s var(--ease);pointer-events:none;z-index:1}
+.card:hover::after{left:125%}
+.card:hover,.table-wrap:hover{border-color:rgba(139,124,255,.45);box-shadow:0 28px 70px rgba(0,0,0,.45),0 0 0 1px rgba(139,124,255,.12),0 0 44px rgba(139,124,255,.14)}
+.learn-card,.hero-demo,.table-wrap{transform-style:preserve-3d;transition:transform .45s var(--ease),border-color .35s,box-shadow .45s}
+.icon-badge{transition:transform .4s var(--ease),box-shadow .4s}
+.learn-card:hover .icon-badge{transform:translateY(-4px) rotate(-6deg) scale(1.08);box-shadow:0 12px 28px rgba(139,124,255,.35)}
+.formula{box-shadow:inset 0 0 34px rgba(56,225,255,.07),0 0 30px rgba(56,225,255,.08)}
+.chip{transition:all .25s var(--ease)} .chip:hover{transform:translateY(-2px);border-color:rgba(56,225,255,.55)}
+.stat{transition:transform .3s var(--ease),border-color .3s}.stat:hover{transform:translateY(-3px);border-color:rgba(56,225,255,.5)}
+.alpha-row.tiles-in .letter{animation:tileIn .65s var(--ease) backwards;animation-delay:calc(var(--i,0)*34ms)}
+@keyframes tileIn{from{opacity:.3;transform:translateY(18px) scale(.82) rotateX(55deg)}to{opacity:1;transform:none}}
+.letter.sel-plain,.letter.sel-cipher{animation:selPulse 1.6s ease-in-out infinite}
+@keyframes selPulse{0%,100%{transform:scale(1.05)}50%{transform:scale(1.13)}}
+.map-detail{transition:opacity .25s}
+.step-cell .box,.step-cell .out{transition:all .35s var(--ease)}
+.step-cell.active .box{box-shadow:0 14px 34px rgba(56,225,255,.45)}
+.step-cell.done .out{animation:popIn .45s var(--ease)}
+@keyframes popIn{0%{transform:scale(.6) rotate(-5deg)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.brute-row{animation:rowIn .55s var(--ease) backwards;animation-delay:calc(var(--i,0)*42ms);transition:border-color .3s,transform .3s var(--ease)}
+.brute-row:hover{transform:translateX(5px)}
+@keyframes rowIn{from{opacity:.25;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.freq-chart.bars-in .fbar{transform-origin:bottom;animation:barGrow .9s var(--ease) backwards;animation-delay:calc(var(--i,0)*30ms)}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+tbody tr{transition:background .25s} tbody tr:hover{background:rgba(139,124,255,.07)}
+#quizBody.flip-in{animation:quizFlip .6s var(--ease)}
+@keyframes quizFlip{from{opacity:0;transform:perspective(900px) rotateX(7deg) translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+.opt{transition:all .25s var(--ease)} .opt:hover:not(:disabled){transform:translateX(6px);border-color:rgba(56,225,255,.55)}
+.opt.correct{animation:popIn .45s var(--ease)}
+.explain.show{animation:heroUp .55s var(--ease) both}
+.progress i{box-shadow:0 0 16px rgba(139,124,255,.8)}
+footer .logo-badge{animation:badgeGlow 3.2s ease-in-out infinite}
+@media(max-width:700px){.hero{padding-top:56px}.hero-stats>div{flex-basis:calc(50% - 6px)}.reveal.reveal-left,.reveal.reveal-right{transform:translateY(40px) scale(.985)}#cursorGlow{display:none}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .reveal{opacity:1!important;transform:none!important;filter:none!important}
+ .marquee-track{transform:none}
+ html{scroll-behavior:auto}
+}
+
+</style>
+</head>
+<body>
+<div id="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid-overlay"></div></div>
+<canvas id="letterField" aria-hidden="true"></canvas>
+<div id="cursorGlow" aria-hidden="true"></div>
+<nav><div class="wrap navin">
+  <div class="logo"><span class="logo-badge">13</span> ROT13 Cipher Lab</div>
+  <div class="navlinks">
+    <a href="#lab">Encoder</a><a href="#alphabet">Alphabet</a><a href="#attack">Attack Lab</a><a href="#learn">Learn</a><a href="#compare">Compare</a><a href="#quiz">Viva Quiz</a>
+  </div>
+</div><div id="scrollProgress"></div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill"><span class="dot"></span> Information Security Project</span>
+  <h1>ROT13<br><span class="grad">Cipher Lab</span></h1>
+  <p class="lead">Every letter shifts 13 places in the alphabet. Encrypt and decrypt are the exact same operation — because 13 + 13 = 26. Try it live, break it like an attacker, and practise for your viva.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#lab">Try the encoder</a>
+    <a class="btn btn-ghost" href="#attack">Break a cipher →</a>
+  </div>
+  <div class="hero-meta">Developed by <strong>Zainul Abideen</strong></div>
+
+  <div class="hero-stats" aria-label="ROT13 at a glance">
+    <div><b><span data-count="13">0</span></b><span class="lbl">Letter shift</span></div>
+    <div><b><span data-count="26">0</span></b><span class="lbl">Alphabet letters</span></div>
+    <div><b><span data-count="25">0</span></b><span class="lbl">Shifts to brute-force</span></div>
+    <div><b><span data-count="1">0</span></b><span class="lbl">Operation, both ways</span></div>
+  </div>
+  <div class="hero-demo" aria-label="Example">
+    <div class="demo-row"><span class="demo-label">Plaintext</span><span class="demo-text">HELLO WORLD</span></div>
+    <div class="demo-arrow">↓ &nbsp;shift every letter by 13</div>
+    <div class="demo-row"><span class="demo-label">Ciphertext</span><span class="demo-text" style="color:var(--cyan)">URYYB JBEYQ</span></div>
+    <div class="demo-arrow">↓ &nbsp;apply ROT13 again…</div>
+    <div class="demo-row"><span class="demo-label">Back again</span><span class="demo-text" style="color:var(--green)">HELLO WORLD</span></div>
+  </div>
+</div></header>
+
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><div style="display:flex"><span>HELLO <b>→</b> <i>URYYB</i> &nbsp;·&nbsp;</span><span>SECRET <b>→</b> <i>FRPERG</i> &nbsp;·&nbsp;</span><span>PASSWORD <b>→</b> <i>CNFFJBEQ</i> &nbsp;·&nbsp;</span><span>CIPHER <b>→</b> <i>PVCURE</i> &nbsp;·&nbsp;</span><span>ATTACK <b>→</b> <i>NGGNPX</i> &nbsp;·&nbsp;</span><span>SPOILER <b>→</b> <i>FCBVYRE</i> &nbsp;·&nbsp;</span><span>ZAINUL ABIDEEN <b>→</b> <i>MNVAHY NOVQRRA</i> &nbsp;·&nbsp;</span><span>ROT13 <b>→</b> <i>EBG13</i> &nbsp;·&nbsp;</span></div><div style="display:flex"><span>HELLO <b>→</b> <i>URYYB</i> &nbsp;·&nbsp;</span><span>SECRET <b>→</b> <i>FRPERG</i> &nbsp;·&nbsp;</span><span>PASSWORD <b>→</b> <i>CNFFJBEQ</i> &nbsp;·&nbsp;</span><span>CIPHER <b>→</b> <i>PVCURE</i> &nbsp;·&nbsp;</span><span>ATTACK <b>→</b> <i>NGGNPX</i> &nbsp;·&nbsp;</span><span>SPOILER <b>→</b> <i>FCBVYRE</i> &nbsp;·&nbsp;</span><span>ZAINUL ABIDEEN <b>→</b> <i>MNVAHY NOVQRRA</i> &nbsp;·&nbsp;</span><span>ROT13 <b>→</b> <i>EBG13</i> &nbsp;·&nbsp;</span></div></div></div>
+
+<main class="wrap">
+
+<!-- 2 ENCODER -->
+<section id="lab">
+  <div class="sec-head"><div class="sec-kicker">01 · Live Lab</div><h2>Encoder / Decoder</h2>
+  <p>Type anything and watch it transform instantly. There is only one button for both jobs — ROT13 is its own inverse, so encoding a message twice brings the original back.</p></div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label class="f" for="inputText">Your text (plaintext or ciphertext)</label>
+        <textarea id="inputText" placeholder="Type here… e.g. Meet me at the library at 5" spellcheck="false">Meet me at the library at 5</textarea>
+        <div class="samples" aria-label="Sample texts">
+          <button class="chip" data-sample="Hello World">Hello World</button>
+          <button class="chip" data-sample="The quick brown fox jumps over the lazy dog">Pangram</button>
+          <button class="chip" data-sample="Gur cnffjbeq vf uvqqra va gur yvoenel">Secret message</button>
+          <button class="chip" data-sample="Information Security is fun!">InfoSec</button>
+        </div>
+      </div>
+      <div>
+        <label class="f" for="outputText">ROT13 result</label>
+        <textarea id="outputText" readonly placeholder="Result appears here…" spellcheck="false"></textarea>
+        <div class="stats">
+          <div class="stat"><b id="statChars">0</b><span>Characters</span></div>
+          <div class="stat"><b id="statLetters">0</b><span>Letters shifted</span></div>
+          <div class="stat"><b id="statWords">0</b><span>Words</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-grad btn-small" id="copyBtn">Copy result</button>
+      <button class="btn btn-ghost btn-small" id="swapBtn">⇄ Swap — run ROT13 again</button>
+      <button class="btn btn-ghost btn-small" id="clearBtn">Clear</button>
+      <button class="btn btn-ghost btn-small" id="downloadBtn">Download .txt</button>
+      <button class="btn btn-ghost btn-small" id="uploadBtn">Upload .txt</button>
+      <input type="file" id="fileInput" accept=".txt,text/plain" class="hidden">
+    </div>
+    <div class="note" style="margin-top:18px"><strong>Encrypt = Decrypt.</strong> Numbers, spaces and punctuation stay unchanged — only A–Z and a–z letters move. Press <strong>Swap</strong> and the secret becomes readable again. That is the whole trick of ROT13.</div>
+  </div>
+</section>
+
+<!-- 3 ALPHABET -->
+<section id="alphabet">
+  <div class="sec-head"><div class="sec-kicker">02 · How it works</div><h2>The alphabet, shifted by 13</h2>
+  <p>Tap any letter. The top row is the normal alphabet; the bottom row is where each letter lands after shifting 13 steps — wrapping around from Z back to A.</p></div>
+  <div class="card">
+    <label class="f">Plain alphabet</label>
+    <div class="alpha-rows"><div class="alpha-row" id="plainRow"></div></div>
+    <div style="text-align:center;color:var(--muted2);font-weight:800;margin:12px 0">↓ &nbsp;+13 &nbsp;↓</div>
+    <label class="f">Cipher alphabet</label>
+    <div class="alpha-rows"><div class="alpha-row" id="cipherRow"></div></div>
+    <div class="map-detail" id="mapDetail"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 6px;font-size:22px;letter-spacing:-.02em">Step-by-step transform</h3>
+    <p style="color:var(--muted);line-height:1.6;margin:0">Watch a word change one letter at a time. Try your own word too.</p>
+    <div class="step-word" id="stepWord"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center">
+      <input type="text" id="stepInput" value="HELLO" maxlength="12" style="max-width:220px;text-align:center;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:.1em" aria-label="Word to transform">
+      <button class="btn btn-grad btn-small" id="playStep">▶ Play animation</button>
+    </div>
+    <p id="stepCaption" style="text-align:center;color:var(--muted);font-weight:650;min-height:24px;margin:16px 0 0"></p>
+  </div>
+</section>
+
+<!-- 4 ATTACK -->
+<section id="attack">
+  <div class="sec-head"><div class="sec-kicker">03 · Attack Simulator</div><h2>Break it like an attacker</h2>
+  <p>ROT13 has no key and only one possible shift — so an attacker does not even need to guess. These three classic attacks show why it must never protect real secrets.</p></div>
+
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:22px">Attack 1 — Brute force (try every shift)</h3>
+    <p style="color:var(--muted);line-height:1.6;margin:0 0 16px">Paste a ciphertext. We try all 25 possible Caesar shifts and score each result against English letter patterns and common words. The real plaintext should rise to the top.</p>
+    <label class="f" for="attackInput">Ciphertext to attack</label>
+    <textarea id="attackInput" style="min-height:96px" spellcheck="false">Gur frperg zrrgvat vf ng gur yvoenel ng svir va gur riravat</textarea>
+    <div class="toolbar">
+      <button class="btn btn-grad btn-small" id="bruteBtn">Run brute-force attack</button>
+      <button class="btn btn-ghost btn-small" id="attackSampleBtn">Load a new secret</button>
+    </div>
+    <div id="bruteSummary"></div>
+    <div class="brute-list" id="bruteList"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 6px;font-size:22px">Attack 2 — Frequency analysis</h3>
+    <p style="color:var(--muted);line-height:1.6;margin:0">In English, <strong style="color:#fff">E</strong> is the most common letter (~12.7%), then T, A, O, I, N. ROT13 only renames letters, so the pattern survives: the tallest bar in the ciphertext is very likely hiding E. For ROT13, E always becomes <strong style="color:var(--cyan)">R</strong>.</p>
+    <div class="freq-chart" id="freqChart"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--cyan)"></span>Your ciphertext (from the box above)</span>
+      <span><span class="sw" style="background:rgba(255,255,255,.35)"></span>Typical English</span>
+    </div>
+    <div class="note" id="freqNote" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3 style="margin:0 0 6px;font-size:22px">Attack 3 — Known-plaintext attack</h3>
+    <p style="color:var(--muted);line-height:1.6;margin:0 0 16px">If an attacker knows (or guesses) even one word — like a greeting “HELLO” at the start — they can work out the shift from a single letter pair and decode everything. Try it:</p>
+    <div class="grid2">
+      <div><label class="f" for="knownPlain">Guessed plaintext word</label><input type="text" id="knownPlain" value="HELLO" style="text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;font-weight:800"></div>
+      <div><label class="f" for="knownCipher">Matching ciphertext word</label><input type="text" id="knownCipher" value="URYYB" style="text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;font-weight:800"></div>
+    </div>
+    <div class="toolbar"><button class="btn btn-grad btn-small" id="knownBtn">Reveal the shift</button></div>
+    <div id="knownResult" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- 5 LEARN -->
+<section id="learn">
+  <div class="sec-head"><div class="sec-kicker">04 · Learn</div><h2>Everything your teacher asked for</h2>
+  <p>Algorithm, history, limitations, attacks, countermeasures and real-life uses — in easy English, ready for the viva.</p></div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="icon-badge">ƒx</div>
+    <h3 style="margin:0 0 8px;font-size:22px">How the algorithm works</h3>
+    <p style="color:var(--muted);line-height:1.65;margin:0">Give each letter a number: A=0, B=1, … Z=25. Add 13, and if the result passes 25, wrap around using modulo 26. That is the complete algorithm — a special case of the Caesar cipher with a fixed shift of 13.</p>
+    <div class="formula">C = (P + <span class="hl">13</span>) mod 26 &nbsp;&nbsp;·&nbsp;&nbsp; P = (C + <span class="hl">13</span>) mod 26</div>
+    <p style="color:var(--muted);line-height:1.65;margin:0">Example: <strong style="color:#fff">H</strong> is position 7 → 7 + 13 = 20 → <strong style="color:var(--cyan)">U</strong>. And <strong style="color:#fff">U</strong> is 20 → 20 + 13 = 33 → 33 mod 26 = 7 → back to <strong style="color:var(--green)">H</strong>. Because 13 is exactly half of 26, encryption and decryption are the same operation. This property is called being <strong style="color:#fff">self-inverse</strong> (an involution).</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card learn-card"><div class="icon-badge">◷</div><h3>History — born for spoilers</h3>
+      <p>ROT13 became popular in the <strong>1980s on Usenet</strong>, the early internet discussion boards. People used it to hide movie spoilers, puzzle answers and punchlines, so readers only saw them if they chose to decode. It was never designed to be secure — it was designed to stop <em>accidental</em> reading, not attackers.</p></div>
+    <div class="card learn-card"><div class="icon-badge">⚠</div><h3>Limitations &amp; drawbacks</h3>
+      <ul>
+        <li><strong>No key at all</strong> — everyone knows the shift is 13.</li>
+        <li><strong>Fixed shift</strong> — there is only 1 possibility to try.</li>
+        <li><strong>Self-inverse</strong> — decoding needs no separate method.</li>
+        <li><strong>Patterns leak</strong> — spaces, word lengths and repeated letters stay visible (“URYYB” shows the double letter in “HELLO”).</li>
+        <li><strong>Letters only</strong> — numbers and punctuation pass through unchanged.</li>
+      </ul></div>
+    <div class="card learn-card"><div class="icon-badge">⚔</div><h3>Attacks on ROT13</h3>
+      <ul>
+        <li><strong>Brute force:</strong> try all 25 Caesar shifts — instant on any computer.</li>
+        <li><strong>Frequency analysis:</strong> match the most common cipher letter to E.</li>
+        <li><strong>Known-plaintext:</strong> one guessed word reveals the shift.</li>
+        <li>All three are demonstrated live in the <a href="#attack" style="color:var(--cyan);font-weight:700">Attack Simulator</a> above.</li>
+      </ul></div>
+    <div class="card learn-card"><div class="icon-badge">⛨</div><h3>Countermeasures</h3>
+      <ul>
+        <li><strong>Never use ROT13 for real security</strong> — no passwords, no private data.</li>
+        <li>Use modern encryption with a secret key, e.g. <strong>AES</strong>, for confidentiality.</li>
+        <li>Store passwords with a slow <strong>hash</strong> (bcrypt / Argon2), never encryption.</li>
+        <li>Use ROT13 only for <strong>obfuscation</strong> — hiding from casual eyes, where breaking it causes no harm.</li>
+      </ul></div>
+  </div>
+
+  <div class="card learn-card" style="margin-top:18px"><div class="icon-badge">✦</div><h3>Real-life applications</h3>
+    <div class="grid2" style="gap:6px 28px">
+      <ul>
+        <li><strong>Spoiler hiding</strong> on forums and social media.</li>
+        <li><strong>Puzzles &amp; CTF challenges</strong> — a classic first step in capture-the-flag games.</li>
+      </ul>
+      <ul>
+        <li><strong>Jokes &amp; punchlines</strong> hidden until the reader decodes.</li>
+        <li><strong>Light obfuscation</strong> in software, e.g. hiding strings from casual inspection (the Windows registry has used ROT13 for some values).</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px">In every real use, the goal is the same: <strong>hide from a glance, not from an attacker.</strong> The moment real secrecy matters, ROT13 is the wrong tool.</p>
+  </div>
+</section>
+
+<!-- 6 COMPARE -->
+<section id="compare">
+  <div class="sec-head"><div class="sec-kicker">05 · Family tree</div><h2>ROT13 vs Caesar vs Reverse</h2>
+  <p>Three cousins from the same classical-cipher family — and why ROT13 is the special one.</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Feature</th><th>ROT13</th><th>Caesar cipher</th><th>Reverse cipher</th></tr></thead>
+    <tbody>
+      <tr><td>How it works</td><td data-h="ROT13">Shift every letter by exactly 13</td><td data-h="Caesar">Shift every letter by a chosen amount (1–25)</td><td data-h="Reverse">Write the whole message backwards</td></tr>
+      <tr><td>Key</td><td data-h="ROT13">None — shift is fixed and public</td><td data-h="Caesar">The shift value is the key</td><td data-h="Reverse">None</td></tr>
+      <tr><td>Example: HELLO</td><td data-h="ROT13" class="mono">URYYB</td><td data-h="Caesar" class="mono">KHOOR (shift 3)</td><td data-h="Reverse" class="mono">OLLEH</td></tr>
+      <tr><td>Decrypt method</td><td data-h="ROT13">Same as encrypt (self-inverse)</td><td data-h="Caesar">Shift backwards by the key</td><td data-h="Reverse">Reverse again (self-inverse)</td></tr>
+      <tr><td>Possible keys to brute-force</td><td data-h="ROT13">1</td><td data-h="Caesar">25</td><td data-h="Reverse">1</td></tr>
+      <tr><td>Security level</td><td data-h="ROT13">None — obfuscation only</td><td data-h="Caesar">Very weak</td><td data-h="Reverse">None</td></tr>
+      <tr><td>Typical use</td><td data-h="ROT13">Spoilers, puzzles, jokes</td><td data-h="Caesar">Teaching ciphers, puzzles</td><td data-h="Reverse">Puzzles, kids' secret codes</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 7 QUIZ -->
+<section id="quiz">
+  <div class="sec-head"><div class="sec-kicker">06 · Viva practice</div><h2>Viva Quiz Mode</h2>
+  <p>Ten questions your teacher could ask. Answer each one, read the explanation, and check your score at the end.</p></div>
+  <div class="card" id="quizCard">
+    <div class="quiz-top">
+      <strong id="quizProgressText">Question 1 of 10</strong>
+      <span style="color:var(--muted);font-weight:700">Score: <span id="quizScore" style="color:#fff">0</span></span>
+    </div>
+    <div class="progress"><i id="quizBar"></i></div>
+    <div id="quizBody"></div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap">
+  <div class="logo" style="justify-content:center;margin-bottom:12px"><span class="logo-badge">13</span> ROT13 Cipher Lab</div>
+  <p style="margin:0 0 6px">Information Security Project · Cipher: ROT13 (Caesar family)</p>
+  <p style="margin:0">Developed by <strong>Zainul Abideen</strong></p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function rot13(str){return str.replace(/[a-zA-Z]/g,function(c){var base=c<="Z"?65:97;return String.fromCharCode((c.charCodeAt(0)-base+13)%26+base)})}
+function caesar(str,shift){return str.replace(/[a-zA-Z]/g,function(c){var base=c<="Z"?65:97;return String.fromCharCode((c.charCodeAt(0)-base+shift)%26+base)})}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2400)}
+
+/* ---------- Encoder ---------- */
+var input=$("inputText"),output=$("outputText");
+function updateEncoder(){
+  var v=input.value;output.value=rot13(v);
+  $("statChars").textContent=v.length;
+  $("statLetters").textContent=(v.match(/[a-zA-Z]/g)||[]).length;
+  $("statWords").textContent=v.trim()?v.trim().split(/\s+/).length:0;
+}
+input.addEventListener("input",updateEncoder);updateEncoder();
+document.querySelectorAll("[data-sample]").forEach(function(b){b.addEventListener("click",function(){input.value=b.getAttribute("data-sample");updateEncoder();input.focus()})});
+$("copyBtn").addEventListener("click",function(){
+  if(!output.value){toast("Nothing to copy yet");return}
+  function done(){toast("Copied: "+output.value.slice(0,40)+(output.value.length>40?"…":""))}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(output.value).then(done,function(){output.select();document.execCommand("copy");done()})}
+  else{output.select();document.execCommand("copy");done()}
+});
+$("swapBtn").addEventListener("click",function(){input.value=output.value;updateEncoder();toast("Swapped — ROT13 applied again")});
+$("clearBtn").addEventListener("click",function(){input.value="";updateEncoder();input.focus()});
+$("downloadBtn").addEventListener("click",function(){
+  if(!output.value){toast("Nothing to download yet");return}
+  var blob=new Blob([output.value],{type:"text/plain"});var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="rot13-result.txt";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);toast("Downloaded rot13-result.txt");
+});
+$("uploadBtn").addEventListener("click",function(){$("fileInput").click()});
+$("fileInput").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){input.value=String(r.result||"");updateEncoder();toast("Loaded "+f.name)};r.readAsText(f);
+  e.target.value="";
+});
+
+/* ---------- Alphabet visualizer ---------- */
+var plainRow=$("plainRow"),cipherRow=$("cipherRow"),mapDetail=$("mapDetail");
+var plainBtns=[],cipherBtns=[];
+for(var i=0;i<26;i++){
+  (function(idx){
+    var p=document.createElement("button");p.className="letter";p.innerHTML=String.fromCharCode(65+idx)+"<small>"+idx+"</small>";
+    p.setAttribute("aria-label","Plain letter "+String.fromCharCode(65+idx));
+    p.addEventListener("click",function(){selectLetter(idx)});plainRow.appendChild(p);plainBtns.push(p);
+    var cIdx=(idx+13)%26;
+    var c=document.createElement("button");c.className="letter";c.innerHTML=String.fromCharCode(65+cIdx)+"<small>"+cIdx+"</small>";
+    c.setAttribute("aria-label","Cipher letter "+String.fromCharCode(65+cIdx));
+    c.addEventListener("click",function(){selectLetter(idx)});cipherRow.appendChild(c);cipherBtns.push(c);
+  })(i);
+}
+function selectLetter(idx){
+  plainBtns.forEach(function(b,j){b.classList.toggle("sel-plain",j===idx)});
+  cipherBtns.forEach(function(b,j){b.classList.toggle("sel-cipher",j===idx)});
+  var cIdx=(idx+13)%26;
+  mapDetail.innerHTML='<span class="a">'+String.fromCharCode(65+idx)+'</span> <span class="dim">('+idx+' + 13 = '+(idx+13)+(idx+13>25?' → mod 26 = '+cIdx:'')+')</span> → <span class="b">'+String.fromCharCode(65+cIdx)+'</span> <span class="dim">· and '+String.fromCharCode(65+cIdx)+' → '+String.fromCharCode(65+idx)+' the same way</span>';
+}
+selectLetter(7); /* H -> U */
+
+/* ---------- Step-by-step ---------- */
+var stepInput=$("stepInput"),stepWord=$("stepWord"),stepCaption=$("stepCaption"),stepTimer=null;
+function renderStep(word){
+  stepWord.innerHTML="";
+  word.split("").forEach(function(ch){
+    var cell=document.createElement("div");cell.className="step-cell";
+    cell.innerHTML='<div class="box">'+ch+'</div><div class="arr">+13 ↓</div><div class="out">?</div>';
+    stepWord.appendChild(cell);
+  });
+}
+function cleanWord(){return (stepInput.value||"HELLO").toUpperCase().replace(/[^A-Z]/g,"").slice(0,12)||"HELLO"}
+renderStep(cleanWord());
+stepInput.addEventListener("input",function(){clearInterval(stepTimer);renderStep(cleanWord());stepCaption.textContent=""});
+$("playStep").addEventListener("click",function(){
+  clearInterval(stepTimer);
+  var word=cleanWord();stepInput.value=word;renderStep(word);
+  var cells=stepWord.children,idx=0;
+  stepCaption.textContent="Shifting each letter by 13…";
+  stepTimer=setInterval(function(){
+    if(idx>0){cells[idx-1].classList.remove("active")}
+    if(idx>=word.length){
+      clearInterval(stepTimer);
+      stepCaption.innerHTML="<strong style='color:#fff'>"+word+"</strong> → <strong style='color:var(--pink)'>"+rot13(word)+"</strong> &nbsp;·&nbsp; apply ROT13 again and you get "+word+" back.";
+      return;
+    }
+    var ch=word[idx],out=rot13(ch);
+    cells[idx].classList.add("active","done");
+    cells[idx].querySelector(".out").textContent=out;
+    stepCaption.innerHTML="<strong style='color:var(--cyan)'>"+ch+"</strong> is position "+(ch.charCodeAt(0)-65)+" → +13 → <strong style='color:var(--pink)'>"+out+"</strong>";
+    idx++;
+  },750);
+});
+
+/* ---------- Attack: scoring ---------- */
+var EN_FREQ=[8.17,1.49,2.78,4.25,12.70,2.23,2.02,6.09,6.97,0.15,0.77,4.03,2.41,6.75,7.51,1.93,0.10,5.99,6.33,9.06,2.76,0.98,2.36,0.15,1.97,0.07];
+var COMMON=[" the "," and "," is "," of "," to "," in "," a "," you "," that "," it "," was "," for "," on "," are "," with "," at "," be "," this "," have "," from "," or "," an "," by "," not "," secret "," meeting "," hello "," password "," message "];
+function scoreEnglish(text){
+  var letters=text.toUpperCase().replace(/[^A-Z]/g,"");
+  if(!letters.length)return 0;
+  var counts=new Array(26).fill(0);
+  for(var i=0;i<letters.length;i++)counts[letters.charCodeAt(i)-65]++;
+  var chi=0;
+  for(var j=0;j<26;j++){var exp=EN_FREQ[j]/100*letters.length;var d=counts[j]-exp;chi+=(d*d)/Math.max(exp,0.01)}
+  var score=100*Math.exp(-chi/300);
+  var padded=" "+text.toLowerCase()+" ";
+  COMMON.forEach(function(w){if(padded.indexOf(w)>-1)score+=9});
+  return Math.round(score);
+}
+
+/* ---------- Attack: brute force + frequency ---------- */
+var attackInput=$("attackInput");
+function runBrute(){
+  var cipher=attackInput.value.trim();
+  var list=$("bruteList"),summary=$("bruteSummary");
+  if(!cipher){list.innerHTML="";summary.innerHTML='<div class="note" style="margin-top:16px">Paste a ciphertext first.</div>';renderFreq("");return}
+  var rows=[];
+  for(var shift=1;shift<=25;shift++){
+    var plain=caesar(cipher,26-shift); /* decrypt assuming encryption shift */
+    rows.push({shift:shift,plain:plain,score:scoreEnglish(plain)});
+  }
+  var best=rows.slice().sort(function(a,b){return b.score-a.score})[0];
+  summary.innerHTML='<div class="note" style="margin-top:16px"><strong>Attack finished in milliseconds.</strong> Best guess: shift <strong>'+best.shift+'</strong> → “'+escapeHtml(best.plain)+'”'+(best.shift===13?' — exactly ROT13, as expected. There was only one real possibility to check.':'')+'</div>';
+  list.innerHTML="";
+  rows.forEach(function(r){
+    var div=document.createElement("div");
+    div.className="brute-row"+(r.shift===13?" rot13":"")+(r===best?" best":"");
+    var tags="";
+    if(r.shift===13)tags+='<span class="tag tag-cyan">ROT13</span> ';
+    if(r===best)tags+='<span class="tag tag-green">Best English match</span>';
+    div.innerHTML='<div class="shift-badge">Shift '+r.shift+'</div><div><div class="brute-text">'+escapeHtml(r.plain)+'</div>'+tags+'</div><div class="score">English score<br><span style="font-size:17px;color:#fff">'+r.score+'</span></div>';
+    list.appendChild(div);
+  });
+  renderFreq(cipher);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+$("bruteBtn").addEventListener("click",runBrute);
+var secrets=[
+  "Gur frperg zrrgvat vf ng gur yvoenel ng svir va gur riravat",
+  "Gur cnffjbeq gb gur gernfher vf uvqqra haqre gur byq bnx gerr",
+  "Zrrg zr ng gur genva fgngvba ng zvqavtug naq oevat gur cnpxntr",
+  "Vasbezngvba frphevgl vf gur fghql bs cebgrpgvat qngn sebz nggnpxref"
+];
+var secretIdx=0;
+$("attackSampleBtn").addEventListener("click",function(){secretIdx=(secretIdx+1)%secrets.length;attackInput.value=secrets[secretIdx];runBrute()});
+attackInput.addEventListener("input",function(){renderFreq(attackInput.value)});
+
+function renderFreq(text){
+  var chart=$("freqChart");chart.innerHTML="";
+  var letters=(text||"").toUpperCase().replace(/[^A-Z]/g,"");
+  var counts=new Array(26).fill(0);
+  for(var i=0;i<letters.length;i++)counts[letters.charCodeAt(i)-65]++;
+  var maxPct=Math.max(12.7,letters.length?Math.max.apply(null,counts)/letters.length*100:0);
+  var topIdx=0;counts.forEach(function(c,j){if(c>counts[topIdx])topIdx=j});
+  for(var j=0;j<26;j++){
+    var pct=letters.length?counts[j]/letters.length*100:0;
+    var col=document.createElement("div");col.className="freq-col";
+    col.innerHTML='<div class="freq-bars"><div class="fbar cipher" style="height:'+Math.max(2,pct/maxPct*126)+'px" title="Cipher '+String.fromCharCode(65+j)+': '+pct.toFixed(1)+'%"></div><div class="fbar english" style="height:'+Math.max(2,EN_FREQ[j]/maxPct*126)+'px" title="English '+String.fromCharCode(65+j)+': '+EN_FREQ[j]+'%"></div></div><div class="fl">'+String.fromCharCode(65+j)+'</div><div class="fv">'+pct.toFixed(0)+'%</div>';
+    chart.appendChild(col);
+  }
+  var note=$("freqNote");
+  if(letters.length>=8){
+    var topLetter=String.fromCharCode(65+topIdx);
+    note.innerHTML="<strong>Reading the chart:</strong> the most common letter in your ciphertext is <strong>"+topLetter+"</strong> ("+(counts[topIdx]/letters.length*100).toFixed(1)+"%). In English the most common letter is <strong>E</strong> — and ROT13 turns E into <strong>R</strong>. "+(topLetter==="R"?"Your tallest bar is R, exactly as predicted. The pattern gives the cipher away.":"With a longer message, the tallest bar usually settles on R — the disguised E.");
+  }else{
+    note.innerHTML="<strong>Tip:</strong> frequency analysis needs a longer message to work well. Paste a full sentence above and run the attack.";
+  }
+}
+runBrute();
+
+/* ---------- Known-plaintext ---------- */
+$("knownBtn").addEventListener("click",function(){
+  var p=$("knownPlain").value.toUpperCase().replace(/[^A-Z]/g,"");
+  var c=$("knownCipher").value.toUpperCase().replace(/[^A-Z]/g,"");
+  var box=$("knownResult");
+  if(!p||!c){box.innerHTML='<div class="note">Enter both a guessed plaintext word and its ciphertext.</div>';return}
+  var shift=(c.charCodeAt(0)-p.charCodeAt(0)+26)%26;
+  var consistent=true;
+  for(var i=0;i<Math.min(p.length,c.length);i++){if((c.charCodeAt(i)-p.charCodeAt(i)+26)%26!==shift)consistent=false}
+  if(!consistent){
+    box.innerHTML='<div class="note" style="background:rgba(255,107,122,.09);border-color:rgba(255,107,122,.35)">These words do not match under one fixed shift — the guess is probably wrong, or the words are not aligned. Try another guessed word.</div>';return;
+  }
+  box.innerHTML='<div class="note"><strong>Shift revealed: '+shift+'</strong> — because '+p[0]+' ('+(p.charCodeAt(0)-65)+') became '+c[0]+' ('+(c.charCodeAt(0)-65)+'). '+(shift===13?"That is ROT13. One guessed word was enough to break the whole message: now every letter can be decoded with the same shift.":"Now the attacker can decode the entire message by shifting every letter back by "+shift+".")+'</div>';
+});
+
+/* ---------- Quiz ---------- */
+var QUIZ=[
+ {q:"What does ROT13 do to the letter A?",opts:["Turns it into M","Turns it into N","Turns it into Z","Leaves it unchanged"],a:1,why:"A is position 0. 0 + 13 = 13, and position 13 is N. So A → N (and N → A)."},
+ {q:"Why are encryption and decryption the same operation in ROT13?",opts:["Because it has no alphabet","Because 13 + 13 = 26, the full alphabet","Because computers reverse it automatically","Because it uses a secret key"],a:1,why:"Shifting by 13 twice shifts by 26 — a full circle — so you land back on the original letter. This is called self-inverse."},
+ {q:"What is the ROT13 of HELLO?",opts:["KHOOR","URYYB","OLLEH","IFMMP"],a:1,why:"H→U, E→R, L→Y, L→Y, O→B gives URYYB. Notice the double L stays a double letter — patterns leak."},
+ {q:"ROT13 belongs to which cipher family?",opts:["AES family","Caesar / substitution ciphers","Hashing algorithms","Public-key cryptography"],a:1,why:"ROT13 is a Caesar cipher with a fixed shift of 13 — a simple substitution cipher."},
+ {q:"What is the formula for ROT13 encryption?",opts:["C = P × 13 mod 26","C = (P + 13) mod 26","C = (P − 26) mod 13","C = P + key"],a:1,why:"C = (P + 13) mod 26. The mod 26 makes letters wrap around from Z back to A."},
+ {q:"Why is ROT13 not secure for passwords or private data?",opts:["It is too slow","It has no key and only one possible shift","It only works on Fridays","It changes numbers too"],a:1,why:"There is no secret key. Anyone who knows it is ROT13 can decode it instantly — and brute force has just one option to try."},
+ {q:"In frequency analysis of a ROT13 message, which cipher letter most likely hides E?",opts:["E itself","R","T","Z"],a:1,why:"E is the most common English letter, and E + 13 = R. So the most common letter in a long ROT13 text is usually R."},
+ {q:"Where did ROT13 become popular, and why?",opts:["Banks, for transactions","Usenet, to hide spoilers and puzzle answers","The military, for secret orders","WhatsApp, for end-to-end encryption"],a:1,why:"On 1980s Usenet discussion boards, ROT13 hid spoilers and punchlines from accidental reading — not from attackers."},
+ {q:"What should you use instead of ROT13 to protect real secrets?",opts:["ROT26","Reverse cipher","Modern encryption like AES with a secret key","Writing in capital letters"],a:2,why:"Real confidentiality needs a keyed modern cipher such as AES. Passwords should be stored with a slow hash like bcrypt."},
+ {q:"An attacker guesses the first word is HELLO and sees URYYB. Which attack is this?",opts:["Brute force","Known-plaintext attack","Frequency analysis","Man-in-the-middle"],a:1,why:"Using a known or guessed plaintext–ciphertext pair to reveal the shift is a known-plaintext attack. One pair (H→U) exposes shift 13."}
+];
+var qi=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  var body=$("quizBody");
+  $("quizProgressText").textContent=qi<QUIZ.length?("Question "+(qi+1)+" of "+QUIZ.length):"Quiz complete";
+  $("quizScore").textContent=qScore+" / "+QUIZ.length;
+  $("quizBar").style.width=(qi/QUIZ.length*100)+"%";
+  if(qi>=QUIZ.length){
+    var msg=qScore===QUIZ.length?"Perfect — you are viva-ready.":qScore>=7?"Strong work. Review the explanations you missed and you are ready.":qScore>=4?"Good start — re-read the Learn section and try again.":"Keep practising — scroll through Learn and the Attack Lab, then retry.";
+    body.innerHTML='<div style="text-align:center;padding:14px 0 6px"><div class="score-big">'+qScore+'<span style="color:var(--muted2);font-size:.45em"> / '+QUIZ.length+'</span></div><p style="color:var(--muted);line-height:1.6;font-size:17px">'+msg+'</p><button class="btn btn-grad" id="quizRestart">Restart quiz</button></div>';
+    $("quizBar").style.width="100%";
+    $("quizRestart").addEventListener("click",function(){qi=0;qScore=0;renderQuiz()});
+    return;
+  }
+  qAnswered=false;
+  var item=QUIZ[qi];
+  var html='<p class="q-text">'+escapeHtml(item.q)+'</p><div class="options">';
+  item.opts.forEach(function(opt,i){html+='<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. &nbsp;'+escapeHtml(opt)+'</button>'});
+  html+='</div><div class="explain" id="quizExplain"></div><div class="toolbar hidden" id="quizNextWrap"><button class="btn btn-primary btn-small" id="quizNext">'+(qi===QUIZ.length-1?"See my score →":"Next question →")+'</button></div>';
+  body.innerHTML=html;
+  body.querySelectorAll(".opt").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(qAnswered)return;qAnswered=true;
+      var chosen=parseInt(btn.getAttribute("data-i"),10);
+      var correct=chosen===item.a;
+      if(correct)qScore++;
+      body.querySelectorAll(".opt").forEach(function(b,j){
+        b.disabled=true;
+        if(j===item.a)b.classList.add("correct");
+        else if(j===chosen)b.classList.add("wrong");
+      });
+      var ex=$("quizExplain");
+      ex.className="explain show "+(correct?"good":"bad");
+      ex.innerHTML="<strong>"+(correct?"Correct.":"Not quite.")+"</strong> "+escapeHtml(item.why);
+      $("quizScore").textContent=qScore+" / "+QUIZ.length;
+      $("quizNextWrap").classList.remove("hidden");
+      $("quizNext").addEventListener("click",function(){qi++;renderQuiz()});
+    });
+  });
+}
+renderQuiz();
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var finePointer=window.matchMedia("(pointer: fine)").matches;
+function $(s,c){return (c||document).querySelector(s)}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))}
+
+/* Scroll progress + nav state + hero parallax */
+var progress=$("#scrollProgress"),nav=$("nav"),heroWrap=$(".hero .wrap"),ticking=false;
+function onScroll(){
+  var y=window.scrollY||0;
+  var max=document.documentElement.scrollHeight-window.innerHeight;
+  if(progress)progress.style.width=(max>0?(y/max*100):0)+"%";
+  if(nav)nav.classList.toggle("scrolled",y>24);
+  if(heroWrap&&!reduced&&y<900){heroWrap.style.transform="translateY("+(y*.09)+"px)";heroWrap.style.opacity=Math.max(.25,1-y/1100)}
+  ticking=false;
+}
+window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+onScroll();
+
+/* Scroll-triggered reveals */
+var revealEls=[];
+$$(".sec-head").forEach(function(el){el.classList.add("reveal");revealEls.push(el)});
+$$("main .card").forEach(function(el,i){
+  el.classList.add("reveal");
+  if(el.closest(".grid2"))el.classList.add(i%2?"reveal-right":"reveal-left");
+  el.style.setProperty("--rd",((i%3)*.09)+"s");
+  revealEls.push(el);
+});
+var tw=$(".table-wrap");if(tw){tw.classList.add("reveal");revealEls.push(tw)}
+if(reduced||!("IntersectionObserver" in window)){
+  revealEls.forEach(function(el){el.classList.add("in")});
+}else{
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);setTimeout(function(){en.target.style.setProperty("--rd","0s")},1400)}});
+  },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  revealEls.forEach(function(el){io.observe(el)});
+}
+
+/* Active nav link */
+var links={};$$(".navlinks a").forEach(function(a){links[a.getAttribute("href").slice(1)]=a});
+if("IntersectionObserver" in window){
+  var navIo=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        $$(".navlinks a").forEach(function(a){a.classList.remove("active")});
+        if(links[en.target.id])links[en.target.id].classList.add("active");
+      }
+    });
+  },{rootMargin:"-38% 0px -55% 0px"});
+  $$("main section[id]").forEach(function(sec){navIo.observe(sec)});
+}
+
+/* Animated counters */
+function countUp(el){
+  var target=parseInt(el.getAttribute("data-count"),10)||0;
+  if(reduced){el.textContent=target;return}
+  var start=null,dur=1300;
+  function frame(t){
+    if(!start)start=t;
+    var p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*e);
+    if(p<1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+$$("[data-count]").forEach(function(el){setTimeout(function(){countUp(el)},450)});
+
+/* Alphabet tiles + frequency bars stagger in */
+$$(".alpha-row").forEach(function(row){
+  $$(".letter",row).forEach(function(tile,i){tile.style.setProperty("--i",i)});
+});
+function staggerWhenVisible(el,cls){
+  if(!el)return;
+  if(reduced||!("IntersectionObserver" in window)){el.classList.add(cls);return}
+  var o=new IntersectionObserver(function(en){if(en[0].isIntersecting){el.classList.add(cls);o.disconnect()}},{threshold:.2});
+  o.observe(el);
+}
+$$(".alpha-row").forEach(function(row){staggerWhenVisible(row,"tiles-in")});
+var freq=$("#freqChart");
+function tagFreq(){if(freq)$$(".freq-col",freq).forEach(function(col,i){$$(".fbar",col).forEach(function(b){b.style.setProperty("--i",i)})})}
+tagFreq();staggerWhenVisible(freq,"bars-in");
+if(freq&&"MutationObserver" in window)new MutationObserver(tagFreq).observe(freq,{childList:true});
+
+/* Brute-force rows stagger */
+var brute=$("#bruteList");
+function tagBrute(){if(brute)$$(".brute-row",brute).forEach(function(r,i){r.style.setProperty("--i",i)})}
+tagBrute();
+if(brute&&"MutationObserver" in window)new MutationObserver(tagBrute).observe(brute,{childList:true});
+
+/* Quiz flip transitions */
+var quizBody=$("#quizBody");
+if(quizBody){
+  quizBody.classList.add("flip-in");
+  if("MutationObserver" in window){
+    new MutationObserver(function(){
+      quizBody.classList.remove("flip-in");void quizBody.offsetWidth;quizBody.classList.add("flip-in");
+    }).observe(quizBody,{childList:true});
+  }
+}
+
+/* Button ripple + magnetic pull */
+$$(".btn").forEach(function(btn){
+  btn.addEventListener("pointerdown",function(e){
+    if(reduced)return;
+    var r=btn.getBoundingClientRect(),d=Math.max(r.width,r.height);
+    var rip=document.createElement("span");rip.className="ripple";
+    rip.style.width=rip.style.height=d+"px";
+    rip.style.left=(e.clientX-r.left-d/2)+"px";rip.style.top=(e.clientY-r.top-d/2)+"px";
+    btn.appendChild(rip);setTimeout(function(){rip.remove()},700);
+  });
+  if(finePointer&&!reduced){
+    btn.addEventListener("pointermove",function(e){
+      var r=btn.getBoundingClientRect();
+      var x=(e.clientX-r.left-r.width/2)/r.width,y=(e.clientY-r.top-r.height/2)/r.height;
+      btn.style.transform="translate("+(x*7)+"px,"+(y*5-2)+"px) scale(1.03)";
+    });
+    btn.addEventListener("pointerleave",function(){btn.style.transform=""});
+  }
+});
+
+var hd=$(".hero-demo");if(hd)hd.addEventListener("animationend",function(){hd.style.animation="none"});
+/* Card tilt + shine tracking */
+if(finePointer&&!reduced){
+  $$(".learn-card,.hero-demo,.table-wrap").forEach(function(card){
+    card.addEventListener("pointermove",function(e){
+      var r=card.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform="perspective(950px) rotateX("+(-y*5)+"deg) rotateY("+(x*6)+"deg) translateY(-4px)";
+    });
+    card.addEventListener("pointerleave",function(){card.style.transform=""});
+  });
+}
+
+/* Custom cursor glow */
+var glow=$("#cursorGlow"),gx=innerWidth/2,gy=innerHeight/2,tx=gx,ty=gy;
+if(glow&&finePointer&&!reduced){
+  window.addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;glow.style.opacity="1"},{passive:true});
+  (function loop(){
+    gx+=(tx-gx)*.08;gy+=(ty-gy)*.08;
+    glow.style.transform="translate("+gx+"px,"+gy+"px)";
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* Floating cipher-letter particle field */
+var canvas=$("#letterField");
+if(canvas&&canvas.getContext){
+  var ctx=canvas.getContext("2d"),W=0,H=0,parts=[],mx=.5,my=.5;
+  var colors=["56,225,255","139,124,255","255,122,217","61,255,176"];
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    canvas.style.width=W+"px";canvas.style.height=H+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function make(){
+    parts=[];
+    var n=Math.min(52,Math.max(22,Math.floor(W/26)));
+    for(var i=0;i<n;i++){
+      parts.push({
+        ch:String.fromCharCode(65+Math.floor(Math.random()*26)),
+        x:Math.random()*W,y:Math.random()*H,
+        s:13+Math.random()*26,depth:.25+Math.random()*.75,
+        vy:-(.12+Math.random()*.35),vx:(Math.random()-.5)*.18,
+        a:.05+Math.random()*.16,c:colors[i%colors.length],
+        ph:Math.random()*Math.PI*2
+      });
+    }
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(function(p){
+      var sway=Math.sin(t/1600+p.ph)*14*p.depth;
+      var px=p.x+sway+(mx-.5)*36*p.depth;
+      var py=p.y+(my-.5)*26*p.depth;
+      ctx.font="800 "+p.s+"px ui-monospace,Menlo,Consolas,monospace";
+      ctx.fillStyle="rgba("+p.c+","+p.a+")";
+      ctx.fillText(p.ch,px,py);
+      if(!reduced){
+        p.y+=p.vy*p.depth;p.x+=p.vx;
+        if(p.y<-40){p.y=H+40;p.x=Math.random()*W;p.ch=String.fromCharCode(65+Math.floor(Math.random()*26))}
+        if(p.x<-40)p.x=W+40;if(p.x>W+40)p.x=-40;
+      }
+    });
+    if(!reduced&&!document.hidden)requestAnimationFrame(draw);
+    else if(!reduced)setTimeout(function(){requestAnimationFrame(draw)},400);
+  }
+  resize();make();
+  window.addEventListener("resize",function(){resize();make()});
+  window.addEventListener("pointermove",function(e){mx=e.clientX/Math.max(W,1);my=e.clientY/Math.max(H,1)},{passive:true});
+  requestAnimationFrame(draw);
+}
+})();
+</script>
+
+</body>
+</html>
